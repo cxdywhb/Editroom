@@ -41,6 +41,16 @@
         }
       }
     },
+    "%@ speech can't be transcribed on this Mac yet": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台 Mac 暂不支持转写 %@ 语音"
+          }
+        }
+      }
+    },
     "%@ speech can't be transcribed on this Mac yet. You can choose the speech language in Settings › General.": {
       "localizations": {
         "zh-Hans": {
@@ -1311,6 +1321,16 @@
         }
       }
     },
+    "Drag media here, or double-click it in the library": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将媒体拖到这里，或在媒体库中双击"
+          }
+        }
+      }
+    },
     "Drag to brighten or darken the %@. Double-click to reset.": {
       "localizations": {
         "zh-Hans": {
@@ -2181,6 +2201,16 @@
         }
       }
     },
+    "Listening for what's said…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在识别语音…"
+          }
+        }
+      }
+    },
     "Load .cube…": {
       "localizations": {
         "zh-Hans": {
@@ -2571,6 +2601,16 @@
         }
       }
     },
+    "No speech heard in the captioned clips": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未在字幕片段中检测到语音"
+          }
+        }
+      }
+    },
     "None": {
       "localizations": {
         "zh-Hans": {
@@ -2857,6 +2897,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "播放"
+          }
+        }
+      }
+    },
+    "Playhead": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放头"
           }
         }
       }
@@ -3261,6 +3311,26 @@
         }
       }
     },
+    "Search": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索"
+          }
+        }
+      }
+    },
+    "Search folder": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索文件夹"
+          }
+        }
+      }
+    },
     "Search fonts": {
       "localizations": {
         "zh-Hans": {
@@ -3487,6 +3557,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "悬停浏览"
+          }
+        }
+      }
+    },
+    "Skimmer": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "悬停位置"
           }
         }
       }

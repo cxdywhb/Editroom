@@ -255,7 +255,7 @@ extension LibraryView {
 
 private struct SearchField: View {
     @Binding var text: String
-    var prompt = "Search"
+    var prompt: LocalizedStringKey = "Search"
     @FocusState private var focused: Bool
 
     var body: some View {

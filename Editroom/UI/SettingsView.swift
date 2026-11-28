@@ -513,7 +513,7 @@ private struct SkimPlayRow: View {
                 .font(.system(size: 12))
                 .foregroundStyle(Theme.textDim)
             Spacer()
-            SegmentedChoice(options: [(false, "Playhead"), (true, "Skimmer")], selection: $fromSkimmer)
+            SegmentedChoice(options: [(false, String(localized: "Playhead")), (true, String(localized: "Skimmer"))], selection: $fromSkimmer)
         }
         .padding(.leading, 24)
         .padding(.trailing, 12)
