@@ -785,13 +785,13 @@ final class EditorModel: ObservableObject {
             // Test launches (`--open`, `--selftest`) don't change what opens next time.
             if !CommandLine.arguments.contains("--selftest"), !CommandLine.arguments.contains("--open") { lastSession = url.path }
         } catch {
-            importError = "Couldn't open \(url.lastPathComponent)."
+            importError = String(localized: "Couldn't open \(url.lastPathComponent).")
         }
     }
 
     var title: String {
         if needsRestore, let last = lastSession, last != "untitled" { return URL(fileURLWithPath: last).deletingPathExtension().lastPathComponent }
-        return fileURL?.deletingPathExtension().lastPathComponent ?? "Untitled"
+        return fileURL?.deletingPathExtension().lastPathComponent ?? String(localized: "Untitled")
     }
     /// For its tab: unsaved changes, including ones waiting in a tab not reopened yet.
     var showsUnsaved: Bool {
@@ -1723,9 +1723,9 @@ final class EditorModel: ObservableObject {
         let alert = EditroomAlert()
         alert.messageText = "Match the sequence to “\(asset.name)”?"
         alert.informativeText = "\(asset.width) × \(asset.height) · \(InspectorView.fpsLabel(fps))\nThe sequence is currently \(project.width) × \(project.height) · \(InspectorView.fpsLabel(project.fps))."
-        alert.addButton(withTitle: "Match")
+        alert.addButton(withTitle: String(localized: "Match"))
         // Esc keeps the sequence as it is.
-        alert.addButton(withTitle: "Keep Current").keyEquivalent = "\u{1b}"
+        alert.addButton(withTitle: String(localized: "Keep Current")).keyEquivalent = "\u{1b}"
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         mutate { p in
             p.width = asset.width
@@ -1825,11 +1825,13 @@ final class EditorModel: ObservableObject {
             let names = project.assets.filter { loose.contains($0.id) }.map(\.name) + folders.map { tree.name($0) }
             let alert = EditroomAlert()
             alert.messageText = names.count == 1
-                ? (folders.isEmpty ? "Delete “\(names[0])”?" : "Delete the folder “\(names[0])”?")
-                : "Delete \(names.count) items?"
-            alert.informativeText = "\(clipCount) clip\(clipCount == 1 ? " on the timeline uses" : "s on the timeline use") \(names.count == 1 ? "it" : "them") and will be deleted too. The files stay on your Mac, and Undo brings everything back."
-            alert.addButton(withTitle: "Delete")
-            alert.addButton(withTitle: "Cancel")
+                ? (folders.isEmpty ? String(localized: "Delete “\(names[0])”?") : String(localized: "Delete the folder “\(names[0])”?"))
+                : String(localized: "Delete \(names.count) items?")
+            alert.informativeText = clipCount == 1
+                ? String(localized: "One clip on the timeline uses this media and will be deleted too. The files stay on your Mac, and Undo brings everything back.")
+                : String(localized: "\(clipCount) clips on the timeline use this media and will be deleted too. The files stay on your Mac, and Undo brings everything back.")
+            alert.addButton(withTitle: String(localized: "Delete"))
+            alert.addButton(withTitle: String(localized: "Cancel"))
             guard alert.runModal() == .alertFirstButtonReturn else { return }
         }
         let importing = importingFolders
@@ -2105,16 +2107,16 @@ final class EditorModel: ObservableObject {
     }
 
     /// Clip › Add Captions, or Remove Captions when the picked clips have them.
-    var captionsMenuTitle: String { !selection.isEmpty && hasCaptions(selection) ? "Remove Captions" : "Add Captions" }
+    var captionsMenuTitle: String { !selection.isEmpty && hasCaptions(selection) ? String(localized: "Remove Captions") : String(localized: "Add Captions") }
 
     func captionsFromMenu() {
         if !selection.isEmpty, hasCaptions(selection) { return removeCaptions() }
         guard addCaptions() == 0 else { return }
         let alert = EditroomAlert()
-        alert.messageText = "Nothing to caption"
+        alert.messageText = String(localized: "Nothing to caption")
         alert.informativeText = selection.isEmpty
-            ? "Captions come from what's said in clips of people talking. Add some to the timeline, or pick a clip with sound."
-            : "The picked clips have no sound to caption."
+            ? String(localized: "Captions come from what's said in clips of people talking. Add some to the timeline, or pick a clip with sound.")
+            : String(localized: "The picked clips have no sound to caption.")
         alert.runModal()
     }
 
@@ -2606,10 +2608,10 @@ final class EditorModel: ObservableObject {
             guard !quitting, isDirty, !project.clips.isEmpty else { return true }
             if fileURL != nil { autosaveNow(); return true }
             let alert = EditroomAlert()
-            alert.messageText = "Discard unsaved changes?"
+            alert.messageText = String(localized: "Discard unsaved changes?")
             alert.informativeText = "Your changes to “\(title)” will be lost."
-            alert.addButton(withTitle: "Discard")
-            alert.addButton(withTitle: "Cancel")
+            alert.addButton(withTitle: String(localized: "Discard"))
+            alert.addButton(withTitle: String(localized: "Cancel"))
             guard alert.runModal() == .alertFirstButtonReturn else { return false }
             dropUnsaved()
             return true
@@ -2618,10 +2620,10 @@ final class EditorModel: ObservableObject {
         guard isDirty, !(project.clips.isEmpty && project.assets.isEmpty) else { return true }
         let alert = EditroomAlert()
         alert.messageText = "Save changes to “\(title)”?"
-        alert.informativeText = "Your changes will be lost if you don't save them."
-        alert.addButton(withTitle: "Save")
-        alert.addButton(withTitle: "Cancel")
-        let dont = alert.addButton(withTitle: "Don't Save")
+        alert.informativeText = String(localized: "Your changes will be lost if you don't save them.")
+        alert.addButton(withTitle: String(localized: "Save"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
+        let dont = alert.addButton(withTitle: String(localized: "Don't Save"))
         dont.keyEquivalent = "d"
         dont.keyEquivalentModifierMask = .command
         switch alert.runModal() {
@@ -2908,20 +2910,22 @@ final class EditorModel: ObservableObject {
         if let f = project.folders?.first(where: { f in !MediaFolder.isFolder(f.path) && missing.contains { MediaFolder.contains(f.path, $0.path) } }) {
             let n = missing.filter { MediaFolder.contains(f.path, $0.path) }.count
             let alert = EditroomAlert()
-            alert.messageText = "The folder “\(f.name)” is missing"
-            alert.informativeText = "\(n) item\(n == 1 ? " in it can't" : "s in it can't") be found. Locate the folder and everything in it is found again."
-            alert.addButton(withTitle: "Locate…")
-            alert.addButton(withTitle: "Not Now")
+            alert.messageText = String(localized: "The folder “\(f.name)” is missing")
+            alert.informativeText = n == 1
+                ? String(localized: "One item in it can't be found. Locate the folder and everything in it is found again.")
+                : String(localized: "\(n) items in it can't be found. Locate the folder and everything in it is found again.")
+            alert.addButton(withTitle: String(localized: "Locate…"))
+            alert.addButton(withTitle: String(localized: "Not Now"))
             if alert.runModal() == .alertFirstButtonReturn { locateFolder(f.id) }
             return
         }
         let names = missing.prefix(6).map { URL(fileURLWithPath: $0.path).lastPathComponent }
         let alert = EditroomAlert()
-        alert.messageText = missing.count == 1 ? "1 media file is missing" : "\(missing.count) media files are missing"
+        alert.messageText = missing.count == 1 ? String(localized: "1 media file is missing") : String(localized: "\(missing.count) media files are missing")
         alert.informativeText = names.joined(separator: "\n") + (missing.count > names.count ? "\n…" : "")
-            + "\n\nLocate one and any others in the same folder are found too."
-        alert.addButton(withTitle: "Locate…")
-        alert.addButton(withTitle: "Not Now")
+            + String(localized: "\n\nLocate one and any others in the same folder are found too.")
+        alert.addButton(withTitle: String(localized: "Locate…"))
+        alert.addButton(withTitle: String(localized: "Not Now"))
         if alert.runModal() == .alertFirstButtonReturn { locate(first.id, thenOthers: true) }
     }
 }

@@ -46,36 +46,36 @@ struct MagicPopover: View {
     @ViewBuilder private var content: some View {
         if let kind = ai.tab.kind {
             if justConnected == kind {
-                Centered(logo: AppLogo(kind: kind, size: 36), title: "\(kind.name) is connected",
-                         text: kind == .claude ? "Tell it what to make. You can disconnect any time in AI Agents."
-                                               : "Tell it what to make. To edit from the ChatGPT app as well, quit and reopen it once.") {
-                    PillButton(title: "Continue", prominent: true) { justConnected = nil }
+                Centered(logo: AppLogo(kind: kind, size: 36), title: String(localized: "\(kind.name) is connected"),
+                         text: kind == .claude ? String(localized: "Tell it what to make. You can disconnect any time in AI Agents.")
+                                               : String(localized: "Tell it what to make. To edit from the ChatGPT app as well, quit and reopen it once.")) {
+                    PillButton(title: String(localized: "Continue"), prominent: true) { justConnected = nil }
                 }
             } else if !ai.installed(kind) {
-                Centered(logo: AppLogo(kind: kind, size: 36), title: "Get the \(kind.name) app",
-                         text: kind == .claude ? "Claude edits for you through the Claude app on this Mac. Install it, then come back to connect."
-                                               : "ChatGPT edits for you through Codex in the ChatGPT app on this Mac. Install it, then come back to connect.") {
-                    PillButton(title: "Download \(kind.name)", prominent: true) {
+                Centered(logo: AppLogo(kind: kind, size: 36), title: String(localized: "Get the \(kind.name) app"),
+                         text: kind == .claude ? String(localized: "Claude edits for you through the Claude app on this Mac. Install it, then come back to connect.")
+                                               : String(localized: "ChatGPT edits for you through Codex in the ChatGPT app on this Mac. Install it, then come back to connect.")) {
+                    PillButton(title: String(localized: "Download \(kind.name)"), prominent: true) {
                         if let url = (kind == .claude ? AgentApp.claude : AgentApp.chatgpt).download { NSWorkspace.shared.open(url) }
                     }
                 }
             } else if kind == .claude, connections.states[.claude] == .waiting {
-                Centered(logo: AppLogo(kind: kind, size: 36), title: "Finish in the Claude app",
-                         text: "Claude is asking whether to add Editroom. Click Install there and this updates by itself.") {
+                Centered(logo: AppLogo(kind: kind, size: 36), title: String(localized: "Finish in the Claude app"),
+                         text: String(localized: "Claude is asking whether to add Editroom. Click Install there and this updates by itself.")) {
                     HStack(spacing: 8) {
-                        PillButton(title: "Cancel", prominent: false) {
+                        PillButton(title: String(localized: "Cancel"), prominent: false) {
                             connecting = nil
                             connections.cancelWaiting()
                         }
-                        PillButton(title: "Open Claude again", prominent: false) { connections.reopenClaude() }
+                        PillButton(title: String(localized: "Open Claude again"), prominent: false) { connections.reopenClaude() }
                     }
                 }
             } else if !ai.connected(kind) {
-                Centered(logo: AppLogo(kind: kind, size: 36), title: "Connect \(kind.name)",
-                         text: kind == .claude ? "Let Claude edit for you, with your Claude plan. Nothing is shared until you ask it to make an edit."
-                                               : "Let ChatGPT edit for you, with your ChatGPT plan. It works through Codex in the ChatGPT app.") {
+                Centered(logo: AppLogo(kind: kind, size: 36), title: String(localized: "Connect \(kind.name)"),
+                         text: kind == .claude ? String(localized: "Let Claude edit for you, with your Claude plan. Nothing is shared until you ask it to make an edit.")
+                                               : String(localized: "Let ChatGPT edit for you, with your ChatGPT plan. It works through Codex in the ChatGPT app.")) {
                     VStack(spacing: 7) {
-                        PillButton(title: "Connect \(kind.name)", prominent: true) { connect(kind) }
+                        PillButton(title: String(localized: "Connect \(kind.name)"), prominent: true) { connect(kind) }
                         Text("No API key needed").font(.system(size: 10.5)).foregroundStyle(Theme.textFaint)
                     }
                 }
@@ -85,9 +85,9 @@ struct MagicPopover: View {
             } else if !ai.runnable(kind) {
                 // Connected for use from the Claude app, but Magic runs Claude Code, which the Claude
                 // app installs the first time its Code tab is opened.
-                Centered(logo: AppLogo(kind: kind, size: 36), title: "Open Claude Code once",
-                         text: "Magic uses Claude Code, which comes with the Claude app. Open the Claude app's Code tab once, then come back.") {
-                    PillButton(title: "Open Claude", prominent: true) {
+                Centered(logo: AppLogo(kind: kind, size: 36), title: String(localized: "Open Claude Code once"),
+                         text: String(localized: "Magic uses Claude Code, which comes with the Claude app. Open the Claude app's Code tab once, then come back.")) {
+                    PillButton(title: String(localized: "Open Claude"), prominent: true) {
                         if let url = AgentConnect.appURL(AgentConnect.claudeBundleID) {
                             NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
                         }
@@ -144,7 +144,7 @@ struct MagicPopover: View {
                         }
                     }
                     Spacer()
-                    PillButton(title: "Make it", prominent: true, action: goLocal)
+                    PillButton(title: String(localized: "Make it"), prominent: true, action: goLocal)
                         // Return in the box sends (it's the box's, so the @ list can use it).
                 }
             }
@@ -368,7 +368,7 @@ private struct PromptForm: View {
                     PlanNote(text: "Uses your \(kind.name) plan")
                 }
                 Spacer()
-                PillButton(title: "Make it", prominent: true, action: go)
+                PillButton(title: String(localized: "Make it"), prominent: true, action: go)
                     // Return in the box sends (it's the box's, so the @ list can use it).
             }
         }
@@ -463,10 +463,10 @@ private struct HistoryMenu: View {
     private func open() {
         let menu = NSMenu()
         menu.autoenablesItems = false
-        menu.addItem(NSMenuItem.sectionHeader(title: "History"))
+        menu.addItem(NSMenuItem.sectionHeader(title: String(localized: "History")))
         let entries = model.magicHistory
         if entries.isEmpty {
-            menu.addItem(ActionItem("Prompts you send show up here.", enabled: false) {})
+            menu.addItem(ActionItem(String(localized: "Prompts you send show up here."), enabled: false) {})
         }
         if !entries.isEmpty {
             // In a list of its own that scrolls past the latest few (a menu can't be given a height).
@@ -809,7 +809,7 @@ private struct MentionOption: Identifiable {
         func folder(_ f: MagicMention.FolderLabel) -> [MentionOption] {
             let all = MentionOption(id: f.path, name: "folder:" + f.name, detail: (f.label == f.name ? "" : f.label + "  ·  ") + files(f.files.count))
             guard f.hasSubfolders else { return [all] }
-            return [all, MentionOption(id: f.path + ":only", name: "folder:" + f.name + ":only", detail: "no sub-folders, " + files(f.direct.count))]
+            return [all, MentionOption(id: f.path + ":only", name: "folder:" + f.name + ":only", detail: String(localized: "no sub-folders, ") + files(f.direct.count))]
         }
         if q.hasPrefix("folder:") {
             let rest = String(q.dropFirst("folder:".count))
@@ -837,7 +837,7 @@ private struct MentionOption: Identifiable {
         // people find out it exists.
         var pointers: [MentionOption] = [selected > 0
             ? MentionOption(id: "selected", name: "selected", detail: "\(selected) clip\(selected == 1 ? "" : "s")")
-            : MentionOption(id: "selected", name: "selected", detail: "Select clips first", enabled: false)]
+            : MentionOption(id: "selected", name: "selected", detail: String(localized: "Select clips first"), enabled: false)]
         pointers.append(MentionOption(id: "playhead", name: "playhead", detail: clock(model.playhead)))
         if let r = p.playRange {
             pointers.append(MentionOption(id: "in-out", name: "in-out", detail: "\(clock(r.start)) to \(clock(r.end))"))
@@ -1017,7 +1017,7 @@ struct MagicNoteView: View {
                         .frame(width: 18, height: 18)
                         .offset(y: -1.5)
                 }
-                Text(note.agent?.name ?? "Local").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.text)
+                Text(note.agent?.name ?? String(localized: "Local")).font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.text)
                 if !note.detail.isEmpty {
                     Text(note.detail).font(.system(size: 11)).foregroundStyle(Theme.textFaint)
                 }
@@ -1034,14 +1034,14 @@ struct MagicNoteView: View {
                 .textSelection(.enabled)
             HStack {
                 if note.changed {
-                    PillButton(title: "Undo", prominent: false) {
+                    PillButton(title: String(localized: "Undo"), prominent: false) {
                         close()
                         model.undo()
                     }
                 }
                 Spacer()
                 // Return closes it (given to the pill itself: one put around it doesn't reach its button).
-                PillButton(title: "Done", prominent: true, shortcut: .defaultAction, action: close)
+                PillButton(title: String(localized: "Done"), prominent: true, shortcut: .defaultAction, action: close)
             }
         }
         // Space plays and pauses, as it does in the edit, so the result can be watched straight away
@@ -1270,7 +1270,7 @@ enum LocalMagic {
                 state.status = nil
                 MagicThinking.current?.end()
                 let a = EditroomAlert()
-                a.messageText = "Local couldn't read that"
+                a.messageText = String(localized: "Local couldn't read that")
                 a.informativeText = (error as? LocalBrain.Failure)?.message ?? error.localizedDescription
                 a.runModal()
                 return
@@ -1287,7 +1287,7 @@ enum LocalMagic {
                 }
                 guard let plan = pointedEdit.plan, !plan.tasks.isEmpty else {
                     MagicThinking.current?.end()
-                    MagicAgent.shared.note = MagicAgent.Note(agent: nil, text: pointedEdit.said, changed: false, detail: "On this Mac")
+                    MagicAgent.shared.note = MagicAgent.Note(agent: nil, text: pointedEdit.said, changed: false, detail: String(localized: "On this Mac"))
                     return
                 }
                 let started = Date()
@@ -1325,7 +1325,7 @@ enum LocalMagic {
                     Local can't do \(what). It can change the length, the pace, the look, the music, the frame shape \
                     (vertical, square), and which files to use or take out, by name. For anything that needs \
                     understanding what's in your shots, use Claude or ChatGPT.
-                    """, changed: false, detail: "On this Mac")
+                    """, changed: false, detail: String(localized: "On this Mac"))
                 if CommandLine.arguments.contains("--magic-local") {
                     FileHandle.standardError.write("MAGIC LOCAL said: (nothing done) \(what)\n".data(using: .utf8)!)
                 }
@@ -1358,7 +1358,7 @@ enum LocalMagic {
     private static func perform(_ outcome: LocalPointed.Outcome, model: EditorModel, run: Int) async {
         guard let plan = outcome.plan, !plan.tasks.isEmpty else {
             MagicThinking.current?.end()
-            MagicAgent.shared.note = MagicAgent.Note(agent: nil, text: outcome.said, changed: false, detail: "On this Mac")
+            MagicAgent.shared.note = MagicAgent.Note(agent: nil, text: outcome.said, changed: false, detail: String(localized: "On this Mac"))
             return
         }
         let started = Date()

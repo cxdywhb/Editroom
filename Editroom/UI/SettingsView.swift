@@ -61,7 +61,7 @@ struct SettingsView: View {
         return Button { tabKey = item.key } label: {
             VStack(spacing: 3) {
                 Image(systemName: item.symbol).font(.system(size: 20)).frame(width: 28, height: 26)
-                Text(item.rawValue).font(.system(size: 13))
+                Text(LocalizedStringKey(item.rawValue)).font(.system(size: 13))
             }
             .foregroundStyle(selected ? Theme.text : Theme.textDim)
             .padding(.horizontal, 10)
@@ -92,7 +92,7 @@ private struct PageTitle: View {
 private struct SectionLabel: View {
     let text: String
     var body: some View {
-        Text(text.uppercased()).font(Theme.label()).kerning(1.4).foregroundStyle(Theme.textFaint)
+        Text(LocalizedStringKey(text)).textCase(.uppercase).font(Theme.label()).kerning(1.4).foregroundStyle(Theme.textFaint)
     }
 }
 
@@ -108,9 +108,9 @@ private struct GeneralSettings: View {
     var body: some View {
         ScrollView {
         VStack(alignment: .leading, spacing: 0) {
-        PageTitle("General")
+        PageTitle(String(localized: "General"))
         VStack(alignment: .leading, spacing: 18) {
-            SettingsSection("Theme") {
+            SettingsSection(String(localized: "Theme")) {
                 HStack(alignment: .top, spacing: 10) {
                     ForEach(AppTheme.allCases) { theme in
                         ThemeChoice(theme: theme, selected: themes.theme == theme) { themes.theme = theme }
@@ -120,19 +120,19 @@ private struct GeneralSettings: View {
                 .padding(.top, 12)
                 .padding(.bottom, 10)
             }
-            SettingsSection("View") {
-                SettingsRow("Media") {
+            SettingsSection(String(localized: "View")) {
+                SettingsRow(String(localized: "Media")) {
                     SegmentedChoice(options: MediaLayout.allCases.map { ($0, $0.name) }, selection: $mediaLayout)
                 }
                 Divider().overlay(Theme.stroke)
-                SettingsRow("Show time as") {
+                SettingsRow(String(localized: "Show time as")) {
                     SegmentedChoice(options: [(TimeStyle.timecode, "00:00:05:15"), (TimeStyle.simple, "0:05.50")],
                                     selection: $themes.timeStyle, mono: true)
                 }
             }
-            SettingsSection("Saving") {
-                SettingsRow("Auto-save", detail: autosave ? "Saved projects save themselves as you edit."
-                                                          : "Projects change only when you save (⌘S).") {
+            SettingsSection(String(localized: "Saving")) {
+                SettingsRow(String(localized: "Auto-save"), detail: autosave ? String(localized: "Saved projects save themselves as you edit.")
+                                                          : String(localized: "Projects change only when you save (⌘S).")) {
                     Toggle("", isOn: $autosave)
                         .toggleStyle(.switch)
                         .labelsHidden()
@@ -140,7 +140,7 @@ private struct GeneralSettings: View {
                         .tint(Theme.accent)
                 }
             }
-            SettingsSection("Transcription") {
+            SettingsSection(String(localized: "Transcription")) {
                 SpeechLanguageRow()
             }
         }
@@ -164,15 +164,15 @@ private struct SpeechLanguageRow: View {
     }
 
     private var detail: String {
-        var lines = [chosen.isEmpty ? "Automatic uses your Mac's language (\(macLanguage))." : "Captions and search hear speech in this language."]
+        var lines = [chosen.isEmpty ? String(localized: "Automatic uses your Mac's language (\(macLanguage)).") : String(localized: "Captions and search hear speech in this language.")]
         if !unavailable.isEmpty {
-            lines.append("\(unavailable.joined(separator: ", ")) can't be transcribed on this Mac.")
+            lines.append(String(localized: "\(unavailable.joined(separator: ", ")) can't be transcribed on this Mac."))
         }
         return lines.joined(separator: " ")
     }
 
     var body: some View {
-        SettingsRow("Speech language", detail: detail) {
+        SettingsRow(String(localized: "Speech language"), detail: detail) {
             Picker("", selection: $chosen) {
                 Text("Automatic").tag("")
                 Divider()
@@ -447,7 +447,7 @@ private struct ShortcutSettings: View {
         VStack(spacing: 0) {
             ScrollView {
               VStack(alignment: .leading, spacing: 0) {
-                PageTitle("Shortcuts")
+                PageTitle(String(localized: "Shortcuts"))
                 HStack(spacing: 8) {
                     Image(systemName: "magnifyingglass").font(.system(size: 11)).foregroundStyle(Theme.textFaint)
                     TextField("Search shortcuts", text: $search)
@@ -485,12 +485,12 @@ private struct ShortcutSettings: View {
 
             Divider().overlay(Theme.stroke)
             HStack {
-                Text(recorder.note ?? (keys.recording != nil ? "Press the new shortcut, or Esc to cancel." : "Click a shortcut to change it. Right-click for more."))
+                Text(recorder.note ?? (keys.recording != nil ? String(localized: "Press the new shortcut, or Esc to cancel.") : String(localized: "Click a shortcut to change it. Right-click for more.")))
                     .font(.system(size: 11.5))
                     .foregroundStyle(recorder.note != nil ? Theme.text : Theme.textDim)
                     .lineLimit(2)
                 Spacer()
-                PillButton(title: "Restore Defaults", prominent: false) {
+                PillButton(title: String(localized: "Restore Defaults"), prominent: false) {
                     recorder.stop()
                     keys.resetAll()
                 }
@@ -600,17 +600,17 @@ private struct MagicSettings: View {
     var body: some View {
         ScrollView {
           VStack(alignment: .leading, spacing: 0) {
-            PageTitle("Magic")
+            PageTitle(String(localized: "Magic"))
             VStack(alignment: .leading, spacing: 22) {
                 VStack(alignment: .leading, spacing: 8) {
                     SectionLabel(text: "Magic")
                     VStack(spacing: 0) {
-                        ToggleRow(title: "Enable Magic",
-                                  note: "Magic makes an edit for you: a quick cut on this Mac, or one Claude or ChatGPT works out from what you ask. Off hides the Magic button.",
+                        ToggleRow(title: String(localized: "Enable Magic"),
+                                  note: String(localized: "Magic makes an edit for you: a quick cut on this Mac, or one Claude or ChatGPT works out from what you ask. Off hides the Magic button."),
                                   isOn: $magicEnabled, boxed: false)
                         Divider().overlay(Theme.stroke)
-                        ToggleRow(title: "Show Magic at work",
-                                  note: "Watch the cursors make the edit. Off, the edit appears at once, as one step you can undo.",
+                        ToggleRow(title: String(localized: "Show Magic at work"),
+                                  note: String(localized: "Watch the cursors make the edit. Off, the edit appears at once, as one step you can undo."),
                                   isOn: $showWork, boxed: false)
                             .disabled(!magicEnabled)
                             .opacity(magicEnabled ? 1 : 0.4)
@@ -635,10 +635,10 @@ private struct MagicSettings: View {
 
                 VStack(alignment: .leading, spacing: 8) {
                     SectionLabel(text: "Editing from other apps")
-                    ToggleRow(title: "Let AI apps edit in Editroom",
+                    ToggleRow(title: String(localized: "Let AI apps edit in Editroom"),
                               note: server.enabled
-                                ? "On: connected apps can edit here, with their own cursor, and every change can be undone. Only apps on this Mac can reach Editroom."
-                                : "Off: no app can reach Editroom, and Magic only makes quick cuts on this Mac.",
+                                ? String(localized: "On: connected apps can edit here, with their own cursor, and every change can be undone. Only apps on this Mac can reach Editroom.")
+                                : String(localized: "Off: no app can reach Editroom, and Magic only makes quick cuts on this Mac."),
                               isOn: $server.enabled)
                     OwnAgentRow(enabled: server.enabled)
                     if let problem = server.problem, server.enabled {
@@ -764,19 +764,19 @@ private struct AppRow: View {
 
     private var note: String {
         switch (app, state) {
-        case (_, .missing): "Not on this Mac."
-        case (_, .working): "One moment…"
+        case (_, .missing): String(localized: "Not on this Mac.")
+        case (_, .working): String(localized: "One moment…")
         case (_, .failed(let message)): message
         case (.claude, .ready):
             connect.claudeAppOff && connect.claudeExtensionInstalled
-                ? "Disconnected. To remove Editroom from Claude too, use Claude's Settings > Extensions."
-                : "Adds Editroom to the Claude app as an extension."
-        case (.claude, .waiting): "Click Install in the Claude app to finish."
-        case (.claude, .connected): "Connected. Claude can edit here, and Magic can use it."
-        case (.chatgpt, .ready): "Adds Editroom to Codex in the ChatGPT app."
-        case (.chatgpt, .connected): "Connected. ChatGPT can edit here, and Magic can use it."
-        case (.claudeCode, .ready): "Adds Editroom to Claude Code for all your projects."
-        case (.claudeCode, .connected): "Connected. New Claude Code sessions can edit here."
+                ? String(localized: "Disconnected. To remove Editroom from Claude too, use Claude's Settings > Extensions.")
+                : String(localized: "Adds Editroom to the Claude app as an extension.")
+        case (.claude, .waiting): String(localized: "Click Install in the Claude app to finish.")
+        case (.claude, .connected): String(localized: "Connected. Claude can edit here, and Magic can use it.")
+        case (.chatgpt, .ready): String(localized: "Adds Editroom to Codex in the ChatGPT app.")
+        case (.chatgpt, .connected): String(localized: "Connected. ChatGPT can edit here, and Magic can use it.")
+        case (.claudeCode, .ready): String(localized: "Adds Editroom to Claude Code for all your projects.")
+        case (.claudeCode, .connected): String(localized: "Connected. New Claude Code sessions can edit here.")
         default: ""
         }
     }
@@ -811,25 +811,25 @@ private struct AppRow: View {
         switch state {
         case .missing:
             if let url = app.download {
-                PillButton(title: "Get \(app.title)", prominent: false) { NSWorkspace.shared.open(url) }
+                PillButton(title: String(localized: "Get \(app.title)"), prominent: false) { NSWorkspace.shared.open(url) }
             }
         case .working:
             ProgressView().controlSize(.small).frame(width: 60)
         case .waiting:
             HStack(spacing: 6) {
-                PillButton(title: "Cancel", prominent: false) { connect.cancelWaiting() }
-                PillButton(title: "Open Claude Again", prominent: false) { connect.reopenClaude() }
+                PillButton(title: String(localized: "Cancel"), prominent: false) { connect.cancelWaiting() }
+                PillButton(title: String(localized: "Open Claude Again"), prominent: false) { connect.reopenClaude() }
             }
         case .connected:
-            PillButton(title: "Disconnect", prominent: false) { connect.disconnect(app) }
+            PillButton(title: String(localized: "Disconnect"), prominent: false) { connect.disconnect(app) }
         case .ready:
-            PillButton(title: "Connect", prominent: true) {
+            PillButton(title: String(localized: "Connect"), prominent: true) {
                 // Connecting an app means letting AI apps in.
                 if !MCPServer.shared.enabled { MCPServer.shared.enabled = true }
                 connect.connect(app)
             }
         case .failed:
-            PillButton(title: "Try Again", prominent: true) { connect.connect(app) }
+            PillButton(title: String(localized: "Try Again"), prominent: true) { connect.connect(app) }
         }
     }
 }
@@ -838,23 +838,23 @@ private struct AppRow: View {
 
 /// Which version this is, and checking for new ones (Updates).
 private struct UpdateSettings: View {
-    private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "Development" }
+    private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? String(localized: "Development") }
     private var build: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "—" }
     @ObservedObject private var updates = Updates.shared
     private var checked: String {
-        guard let d = updates.lastCheck else { return "Never" }
+        guard let d = updates.lastCheck else { return String(localized: "Never") }
         return d.formatted(date: .abbreviated, time: .shortened)
     }
 
     var body: some View {
         ScrollView {
           VStack(alignment: .leading, spacing: 0) {
-            PageTitle("Updates")
+            PageTitle(String(localized: "Updates"))
             VStack(alignment: .leading, spacing: 16) {
-                Card(title: "Software Update") {
+                Card(title: String(localized: "Software Update")) {
                     VStack(alignment: .leading, spacing: 12) {
-                        Row(name: "Installed version", value: "\(version) (\(build))")
-                        Row(name: "Last checked", value: checked)
+                        Row(name: String(localized: "Installed version"), value: "\(version) (\(build))")
+                        Row(name: String(localized: "Last checked"), value: checked)
                         Divider().overlay(Theme.stroke)
                         Toggle("Check for updates automatically", isOn: Binding(get: { updates.automatic }, set: { updates.automatic = $0 }))
                             .toggleStyle(.checkbox)
@@ -862,7 +862,7 @@ private struct UpdateSettings: View {
                             .tint(Color(red: 0.557, green: 0.557, blue: 0.541))
                             .font(.system(size: 12))
                             .disabled(!updates.running)
-                        PillButton(title: "Check for Updates…", prominent: false) { updates.check() }
+                        PillButton(title: String(localized: "Check for Updates…"), prominent: false) { updates.check() }
                             .disabled(!updates.canCheck)
                         if !updates.running {
                             Text("This build doesn't check for updates.")
@@ -871,13 +871,13 @@ private struct UpdateSettings: View {
                         }
                     }
                 }
-                Card(title: "Release Notes") {
+                Card(title: String(localized: "Release Notes")) {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Each update lists what's new before you install it. Every version's notes are on GitHub.")
                             .font(.system(size: 12))
                             .foregroundStyle(Theme.textDim)
                             .fixedSize(horizontal: false, vertical: true)
-                        PillButton(title: "View GitHub Releases", prominent: false) {
+                        PillButton(title: String(localized: "View GitHub Releases"), prominent: false) {
                             NSWorkspace.shared.open(URL(string: "https://github.com/robbietilton/Editroom/releases")!)
                         }
                     }

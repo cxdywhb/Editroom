@@ -40,7 +40,7 @@ struct ExportSheet: View {
             return ("\(item.0) (\(Int(s.width)) × \(Int(s.height)))", h)
         }
         let source = size(nil)
-        return [("Source (\(Int(source.width)) × \(Int(source.height)))", nil)] + scaled
+        return [(String(localized: "Source (\(Int(source.width)) × \(Int(source.height)))"), nil)] + scaled
     }
 
     private var isVideo: Bool { settings.format == .mp4 }
@@ -73,11 +73,11 @@ struct ExportSheet: View {
     }
 
     static let loudnessTargets: [(String, Double?)] = [
-        ("As mixed", nil), ("−14 LUFS · web, YouTube", -14), ("−16 LUFS · podcasts", -16), ("−23 LUFS · broadcast", -23),
+        (String(localized: "As mixed"), nil), (String(localized: "−14 LUFS · web, YouTube"), -14), (String(localized: "−16 LUFS · podcasts"), -16), (String(localized: "−23 LUFS · broadcast"), -23),
     ]
 
     static func loudnessLabel(_ v: Double?) -> String {
-        guard let v else { return "As mixed" }
+        guard let v else { return String(localized: "As mixed") }
         return "\(Int(v)) LUFS".replacingOccurrences(of: "-", with: "−")
     }
 
@@ -89,7 +89,7 @@ struct ExportSheet: View {
     private var form: some View {
         let h = Self.fieldHeight
         return VStack(spacing: 8) {
-            row("Filename") {
+            row(String(localized: "Filename")) {
                 HStack(spacing: 0) {
                     TextField("", text: $name)
                         .textFieldStyle(.plain)
@@ -108,32 +108,32 @@ struct ExportSheet: View {
                 .contentShape(Rectangle())
                 .onTapGesture { nameFocused = true }
             }
-            row("Location") {
+            row(String(localized: "Location")) {
                 FolderButton(folder: folder, height: h, action: chooseFolder)
             }
             if let r = model.project.playRange {
-                row("Range") {
-                    SheetMenu(label: settings.rangeOnly ? "In to out · " + RangeReadout.length(r.end - r.start) : "Whole timeline", height: h) {
-                        Button("In to out · " + RangeReadout.length(r.end - r.start)) { settings.rangeOnly = true; player.load(model, project: settings.output(model.project)) }
+                row(String(localized: "Range")) {
+                    SheetMenu(label: settings.rangeOnly ? String(localized: "In to out · \(RangeReadout.length(r.end - r.start))") : String(localized: "Whole timeline"), height: h) {
+                        Button(String(localized: "In to out · \(RangeReadout.length(r.end - r.start))")) { settings.rangeOnly = true; player.load(model, project: settings.output(model.project)) }
                         Button("Whole timeline") { settings.rangeOnly = false; player.load(model, project: model.project) }
                     }
                 }
             }
-            row("Format") {
-                SheetMenu(label: isVideo ? "MP4 Video" : "WAV Audio", symbol: isVideo ? "film" : "waveform", height: h) {
+            row(String(localized: "Format")) {
+                SheetMenu(label: isVideo ? String(localized: "MP4 Video") : String(localized: "WAV Audio"), symbol: isVideo ? "film" : "waveform", height: h) {
                     Button("MP4 Video") { settings.format = .mp4 }
                     Button("WAV Audio") { settings.format = .wav }
                 }
             }
             if isVideo {
-                row("Resolution") {
+                row(String(localized: "Resolution")) {
                     SheetMenu(label: heights.first { $0.1 == settings.height }?.0 ?? heights[0].0, height: h) {
                         ForEach(heights, id: \.0) { item in
                             Button(item.0) { settings.height = item.1 }
                         }
                     }
                 }
-                row("Shape") {
+                row(String(localized: "Shape")) {
                     SheetMenu(label: settings.shape.label, height: h) {
                         ForEach(ExportSettings.Shape.allCases, id: \.self) { shape in
                             Button(shape.label) {
@@ -143,10 +143,10 @@ struct ExportSheet: View {
                         }
                     }
                 }
-                row("Codec") {
+                row(String(localized: "Codec")) {
                     // An HDR project is always 10-bit HEVC in HLG (H.264 can't carry HDR).
                     if model.project.isHDR {
-                        SheetMenu(label: "HEVC · HDR (HLG)", height: h) {
+                        SheetMenu(label: String(localized: "HEVC · HDR (HLG)"), height: h) {
                             Button("HEVC · HDR (HLG, 10-bit)") {}
                             Text("H.264 can't carry HDR. For an SDR file, set the sequence to SDR.")
                         }
@@ -158,16 +158,16 @@ struct ExportSheet: View {
                         }
                     }
                 }
-                row("Quality") {
-                    SheetMenu(label: settings.quality == .high ? "High" : "Web", height: h) {
+                row(String(localized: "Quality")) {
+                    SheetMenu(label: settings.quality == .high ? String(localized: "High") : String(localized: "Web"), height: h) {
                         Button("High") { settings.quality = .high }
                         Button("Web") { settings.quality = .web }
                     }
                 }
             }
             // Whether there's sound, and how loud: one menu ("No audio" only for video; a WAV is its sound).
-            row("Audio") {
-                SheetMenu(label: isVideo && !settings.includeAudio ? "No audio" : Self.loudnessLabel(settings.loudness), height: h) {
+            row(String(localized: "Audio")) {
+                SheetMenu(label: isVideo && !settings.includeAudio ? String(localized: "No audio") : Self.loudnessLabel(settings.loudness), height: h) {
                     if isVideo {
                         Button("No audio") { settings.includeAudio = false }
                         Divider()
@@ -311,8 +311,8 @@ struct ExportSheet: View {
             let alert = EditroomAlert()
             alert.messageText = "Replace “\(url.lastPathComponent)”?"
             alert.informativeText = "A file with this name already exists in \(folder.lastPathComponent)."
-            alert.addButton(withTitle: "Replace")
-            alert.addButton(withTitle: "Cancel")
+            alert.addButton(withTitle: String(localized: "Replace"))
+            alert.addButton(withTitle: String(localized: "Cancel"))
             guard alert.runModal() == .alertFirstButtonReturn else { return }
         }
         model.commitLive()
@@ -344,8 +344,8 @@ struct ExportSheet: View {
 
     private var buttons: some View {
         HStack(spacing: 8) {
-            PillButton(title: "Cancel", prominent: false, large: true, shortcut: .cancelAction) { model.showExport = false }
-            PillButton(title: "Export", prominent: true, large: true, shortcut: .defaultAction) { start() }
+            PillButton(title: String(localized: "Cancel"), prominent: false, large: true, shortcut: .cancelAction) { model.showExport = false }
+            PillButton(title: String(localized: "Export"), prominent: true, large: true, shortcut: .defaultAction) { start() }
                 .disabled(model.project.duration <= 0)
         }
     }

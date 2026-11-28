@@ -92,9 +92,9 @@ struct LibraryView: View {
                     ProgressView().controlSize(.small).scaleEffect(0.6).frame(width: 14, height: 14)
                 }
                 Spacer()
-                AddButton(model: model, symbol: "textformat", payload: .text, help: "Text: click to add at the playhead, or drag to the timeline")
-                AddButton(model: model, symbol: "solid", payload: .solid, help: "Solid: click to add at the playhead, or drag to the timeline")
-                IconButton(symbol: "square.and.arrow.down", size: 26, help: "Import Media (⌘I)") { model.showImportPanel() }
+                AddButton(model: model, symbol: "textformat", payload: .text, help: String(localized: "Text: click to add at the playhead, or drag to the timeline"))
+                AddButton(model: model, symbol: "solid", payload: .solid, help: String(localized: "Solid: click to add at the playhead, or drag to the timeline"))
+                IconButton(symbol: "square.and.arrow.down", size: 26, help: String(localized: "Import Media (⌘I)")) { model.showImportPanel() }
             }
             .padding(.leading, 16)
             .padding(.trailing, 12)
@@ -527,7 +527,7 @@ enum MediaLayout: String, CaseIterable, Identifiable {
     case thumbnails, list
     static let key = "mediaLayout"
     var id: String { rawValue }
-    var name: String { self == .list ? "List" : "Thumbnails" }
+    var name: String { self == .list ? String(localized: "List") : String(localized: "Thumbnails") }
 }
 
 /// A Media item as a larger picture, its name underneath: the Thumbnails layout.
@@ -645,7 +645,9 @@ private struct FolderActions: ViewModifier {
                 }
             }
             .help(missing ? "\(tree.name(folder)) can't be found. Right-click to locate it."
-                  : "\(tree.name(folder)) · \(tree.count(under: folder)) item\(tree.count(under: folder) == 1 ? "" : "s"). Double-click to open; it follows the folder on your Mac.")
+                  : (tree.count(under: folder) == 1
+                     ? "\(tree.name(folder)) · 1 item. Double-click to open; it follows the folder on your Mac."
+                     : "\(tree.name(folder)) · \(tree.count(under: folder)) items. Double-click to open; it follows the folder on your Mac."))
     }
 
     private func open() {
@@ -743,7 +745,7 @@ private struct FolderRow: View {
                     .foregroundStyle(hovering || picked ? Theme.text : Theme.textDim)
                     .lineLimit(1)
                     .truncationMode(.middle)
-                Text(missing ? "Missing" : "\(n) item\(n == 1 ? "" : "s")")
+                Text(missing ? "Missing" : n == 1 ? "1 item" : "\(n) items")
                     .font(Theme.mono(10))
                     .foregroundStyle(Theme.textFaint)
             }

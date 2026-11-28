@@ -28,8 +28,8 @@ import Sparkle
         // Always set, even with nothing listed, so the alert is the same width every time.
         alert.accessoryView = Self.list(Self.changes(in: appcastItem))
         alert.addButton(withTitle: downloaded ? "Install and Relaunch" : "Install Update")
-        alert.addButton(withTitle: "Remind Me Later")
-        alert.addButton(withTitle: "Skip This Version")
+        alert.addButton(withTitle: String(localized: "Remind Me Later"))
+        alert.addButton(withTitle: String(localized: "Skip This Version"))
         if let updater, updater.allowsAutomaticUpdates {
             alert.showsSuppressionButton = true
             alert.suppressionButton?.title = "Automatically download and install updates in the future"

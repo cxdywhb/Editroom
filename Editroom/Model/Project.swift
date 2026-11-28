@@ -64,10 +64,10 @@ enum FadeCurve: String, Codable, CaseIterable {
 
     var label: String {
         switch self {
-        case .linear: return "Linear"
-        case .easeIn: return "Exponential"
-        case .easeOut: return "Logarithmic"
-        case .smooth: return "S-Curve"
+        case .linear: return String(localized: "Linear")
+        case .easeIn: return String(localized: "Exponential")
+        case .easeOut: return String(localized: "Logarithmic")
+        case .smooth: return String(localized: "S-Curve")
         }
     }
 
@@ -172,9 +172,9 @@ enum TransitionKind: String, Codable, CaseIterable {
 
     var label: String {
         switch self {
-        case .dissolve: return "Dissolve"
-        case .dipToBlack: return "Dip to Black"
-        case .wipe: return "Wipe"
+        case .dissolve: return String(localized: "Dissolve")
+        case .dipToBlack: return String(localized: "Dip to Black")
+        case .wipe: return String(localized: "Wipe")
         }
     }
 }

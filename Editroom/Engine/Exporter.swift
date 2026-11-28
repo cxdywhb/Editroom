@@ -34,10 +34,10 @@ struct ExportSettings: Equatable {
 
         var label: String {
             switch self {
-            case .original: return "Sequence shape"
-            case .vertical: return "Vertical 9:16"
-            case .square: return "Square 1:1"
-            case .portrait: return "Portrait 4:5"
+            case .original: return String(localized: "Sequence shape")
+            case .vertical: return String(localized: "Vertical 9:16")
+            case .square: return String(localized: "Square 1:1")
+            case .portrait: return String(localized: "Portrait 4:5")
             }
         }
 

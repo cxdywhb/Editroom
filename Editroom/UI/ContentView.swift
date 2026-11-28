@@ -118,7 +118,7 @@ struct WindowRoot: View {
                             MagicButton(model: model)
                                 .padding(.trailing, 8)
                         }
-                        PillButton(title: "Export", prominent: true) { model.showExport = true }
+                        PillButton(title: String(localized: "Export"), prominent: true) { model.showExport = true }
                             .help("Export (\(ShortcutStore.shared.combos(.export).first?.display ?? "⌘E"))")
                     }
                     .frame(width: max(560, width - 104))
@@ -346,14 +346,14 @@ struct MagicButton: View {
             ZStack {
                 // Sized for who's working (or Magic), with room for Stop: it changes size only when a run
                 // starts or ends, never during one.
-                face(worker ?? "Magic", spinning: worker != nil).hidden()
-                face("Stop", icon: "stop.fill").hidden()
+                face(worker ?? String(localized: "Magic"), spinning: worker != nil).hidden()
+                face(String(localized: "Stop"), icon: "stop.fill").hidden()
                 Group {
                     if let worker {
                         face(worker, spinning: true)
                     } else {
                         // Finished while away: sparkles until they're back.
-                        face("Magic", icon: ai.ready != nil ? "sparkles" : "wand.and.sparkles")
+                        face(String(localized: "Magic"), icon: ai.ready != nil ? "sparkles" : "wand.and.sparkles")
                     }
                 }
                 .opacity(offerStop ? 0 : 1)

@@ -71,12 +71,12 @@ struct InspectorView: View {
     private func title(_ clips: [Clip]) -> String {
         if clips.isEmpty, showsCaptions {
             let n = model.captionSelection.count
-            return n > 1 ? "\(n) captions" : n == 1 ? "Caption" : "Captions"
+            return n > 1 ? String(localized: "\(n) captions") : n == 1 ? String(localized: "Caption") : String(localized: "Captions")
         }
-        if clips.isEmpty { return "Sequence" }
+        if clips.isEmpty { return String(localized: "Sequence") }
         let groups = Set(clips.map { $0.linkID ?? $0.id })
         if groups.count == 1, let c = primary(clips) { return model.project.name(of: c) }
-        return "\(clips.count) clips"
+        return String(localized: "\(clips.count) clips")
     }
 
     private func headerSymbol(_ clips: [Clip]) -> String {
@@ -109,18 +109,18 @@ struct InspectorView: View {
                 }
             }
             InspectorSection("Style") {
-                ParamRow(icon: .symbol("textformat.size"), label: "Size", value: track.style.size, range: CaptionStyle.sizeRange,
+                ParamRow(icon: .symbol("textformat.size"), label: String(localized: "Size"), value: track.style.size, range: CaptionStyle.sizeRange,
                          format: { "\(Int($0.rounded()))" },
                          onEditing: { if !$0 { model.commitLive() } },
                          onChange: { v in model.setCaptionStyle(live: true) { $0.size = v.rounded() } })
-                ParamRow(icon: .symbol("arrow.up.and.down"), label: "Position", value: track.style.y * 100, range: 10...95,
+                ParamRow(icon: .symbol("arrow.up.and.down"), label: String(localized: "Position"), value: track.style.y * 100, range: 10...95,
                          format: { "\(Int($0.rounded()))%" },
                          onEditing: { if !$0 { model.commitLive() } },
                          onChange: { v in model.setCaptionStyle(live: true) { $0.y = (v / 100 * 1000).rounded() / 1000 } })
-                captionColorRow("Text", icon: "textformat", on: nil, color: track.style.textColor) { s, c in s.textColor = c }
-                captionColorRow("Word highlight", icon: "highlighter", on: track.style.highlight, color: track.style.highlightColor,
+                captionColorRow(String(localized: "Text"), icon: "textformat", on: nil, color: track.style.textColor) { s, c in s.textColor = c }
+                captionColorRow(String(localized: "Word highlight"), icon: "highlighter", on: track.style.highlight, color: track.style.highlightColor,
                                 toggle: { $0.highlight.toggle() }) { s, c in s.highlightColor = c }
-                captionColorRow("Outline", icon: "a.square", on: track.style.outline, color: track.style.outlineColor,
+                captionColorRow(String(localized: "Outline"), icon: "a.square", on: track.style.outline, color: track.style.outlineColor,
                                 toggle: { $0.outline.toggle() }) { s, c in s.outlineColor = c }
                 if model.captionsWaiting {
                     Text("Listening for what's said in the captioned clips…")
@@ -145,7 +145,7 @@ struct InspectorView: View {
             RowIconView(icon: .symbol(icon))
                 .foregroundStyle(on == false ? Theme.textFaint : Theme.textDim)
                 .frame(width: 18)
-            Text(label)
+            Text(LocalizedStringKey(label))
                 .font(.system(size: 11.5))
                 .foregroundStyle(on == false ? Theme.textFaint : Theme.text)
             // Highlight and outline: an eye right after the name, to show or hide them (as Grade's beside its title).
@@ -199,7 +199,7 @@ struct InspectorView: View {
         // Folded unless opened (it stays as left): most work is SDR, and HDR is picked here on purpose. Folded, a
         // dot says the project is HDR.
         InspectorSection("Dynamic range", collapsedByDefault: true, marked: p.isHDR) {
-            MenuField(label: p.isHDR ? "HDR (HLG)" : "SDR (Rec. 709)") {
+            MenuField(label: p.isHDR ? String(localized: "HDR (HLG)") : String(localized: "SDR (Rec. 709)")) {
                 Button("SDR (Rec. 709)") { model.setHDR(false) }
                 Button("HDR (HLG)") { model.setHDR(true) }
             }
@@ -252,10 +252,10 @@ struct InspectorView: View {
         if sourced.first != nil || audio.first != nil {
             let ramped = sourced.first?.isRamped ?? false
             // Like the other sections: Reset puts the whole section back (speed, ramp and volume).
-            InspectorSection("Playback", action: offSpeed || ramped || offGain ? ("Reset", { model.resetPlayback(volume: Set(audio.map(\.id))) }) : nil,
+            InspectorSection("Playback", action: offSpeed || ramped || offGain ? (String(localized: "Reset"), { model.resetPlayback(volume: Set(audio.map(\.id))) }) : nil,
                              marked: offSpeed || ramped || offGain) {
                 if let first = audio.first {
-                    ParamRow(icon: .symbol("speaker.wave.2"), label: "Volume",
+                    ParamRow(icon: .symbol("speaker.wave.2"), label: String(localized: "Volume"),
                              value: first.gainDB, range: -60...12, format: formatDB,
                              onEditing: { if !$0 { model.commitLive() } },
                              onChange: { v in
@@ -266,7 +266,7 @@ struct InspectorView: View {
                              })
                 }
                 if let first = sourced.first {
-                    ParamRow(icon: .symbol("clock.arrow.circlepath"), label: "Speed",
+                    ParamRow(icon: .symbol("clock.arrow.circlepath"), label: String(localized: "Speed"),
                              value: first.speed * 100, range: 10...5000, logarithmic: true,
                              format: { "\(Int($0.rounded()))%" },
                              onEditing: { began in
@@ -378,12 +378,12 @@ struct InspectorView: View {
             }
         }
         let done: (Bool) -> Void = { if !$0 { model.commitLive() } }
-        InspectorSection("Transform", action: tf.isIdentity ? nil : ("Reset", {
+        InspectorSection("Transform", action: tf.isIdentity ? nil : (String(localized: "Reset"), {
             model.mutate { p in
                 for i in p.clips.indices where ids.contains(p.clips[i].id) { p.clips[i].transform = nil }
             }
         }), collapsedByDefault: true, marked: !tf.isIdentity) {
-            ParamRow(icon: .symbol("arrow.up.left.and.arrow.down.right"), label: "Scale", value: tf.scale * 100,
+            ParamRow(icon: .symbol("arrow.up.left.and.arrow.down.right"), label: String(localized: "Scale"), value: tf.scale * 100,
                      range: 5...1000, logarithmic: true, step: 1, format: Self.percentTenths,
                      onEditing: { began in
                          // Zooming: show the zoomed-in framing while its scale is set.
@@ -395,7 +395,7 @@ struct InspectorView: View {
                          if t.fills { (t.x, t.y) = t.zoomedOffset }
                      } },
                      inside: clips.count == 1 ? AnyView(RampButton(on: tf.zoom != nil,
-                                                                    help: tf.zoom != nil ? "Remove the zoom" : "Zoom: move between the full frame and this scale over the clip") {
+                                                                    help: tf.zoom != nil ? String(localized: "Remove the zoom") : String(localized: "Zoom: move between the full frame and this scale over the clip")) {
                          model.toggleZoom(clips[0].id)
                      }) : nil)
             if clips.count == 1, let zoom = tf.zoom {
@@ -428,14 +428,14 @@ struct InspectorView: View {
                 // positive), only as far as the picture reaches. The picture itself moves the other way.
                 let m = max(0, tf.scale - 1) / 2
                 let at = tf.zoomedOffset
-                ParamRow(icon: .symbol("arrow.left.and.right"), label: "X", value: -at.x * w, range: -m * w...max(m * w, 0.001),
+                ParamRow(icon: .symbol("arrow.left.and.right"), label: String(localized: "X"), value: -at.x * w, range: -m * w...max(m * w, 0.001),
                          step: 1, format: Self.tenths,
                          onEditing: { began in
                              if began, clips.count == 1 { model.showZoomed(clips[0].id) }
                              done(began)
                          },
                          onChange: { v in live { $0.x = -((v * 10).rounded() / 10 / w).clamped(to: -m...m) } })
-                ParamRow(icon: .symbol("arrow.up.and.down"), label: "Y", value: -at.y * h, range: -m * h...max(m * h, 0.001),
+                ParamRow(icon: .symbol("arrow.up.and.down"), label: String(localized: "Y"), value: -at.y * h, range: -m * h...max(m * h, 0.001),
                          step: 1, format: Self.tenths,
                          onEditing: { began in
                              if began, clips.count == 1 { model.showZoomed(clips[0].id) }
@@ -445,10 +445,10 @@ struct InspectorView: View {
             } else {
                 // The frame's size or smaller: where the picture sits, as far as fully off the frame.
                 let reach = (1 + tf.scale) / 2
-                ParamRow(icon: .symbol("arrow.left.and.right"), label: "X", value: tf.x * w, range: -reach * w...reach * w,
+                ParamRow(icon: .symbol("arrow.left.and.right"), label: String(localized: "X"), value: tf.x * w, range: -reach * w...reach * w,
                          step: 1, format: Self.tenths, onEditing: done,
                          onChange: { v in live { $0.x = (v * 10).rounded() / 10 / w } })
-                ParamRow(icon: .symbol("arrow.up.and.down"), label: "Y", value: tf.y * h, range: -reach * h...reach * h,
+                ParamRow(icon: .symbol("arrow.up.and.down"), label: String(localized: "Y"), value: tf.y * h, range: -reach * h...reach * h,
                          step: 1, format: Self.tenths, onEditing: done,
                          onChange: { v in live { $0.y = (v * 10).rounded() / 10 / h } })
             }
@@ -487,11 +487,11 @@ struct InspectorView: View {
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(Theme.textDim)
                 .frame(width: 18)
-            Text(label)
+            Text(LocalizedStringKey(label))
                 .font(.system(size: 11.5))
                 .foregroundStyle(Theme.text)
                 .frame(width: 52, alignment: .leading)
-            MenuField(label: t?.kind.label ?? "None", height: 26) {
+            MenuField(label: t?.kind.label ?? String(localized: "None"), height: 26) {
                 Button("None") { model.setTransition(into: clip.id, nil) }
                 Divider()
                 ForEach(TransitionKind.allCases, id: \.self) { kind in
@@ -507,7 +507,7 @@ struct InspectorView: View {
         if let t {
             let span = model.project.transitionSpan(from: a, into: clip)
             let actual = span.map { $0.end - $0.start } ?? 0
-            ParamRow(icon: .symbol("timer"), label: "Length", value: t.duration, range: 0.1...5,
+            ParamRow(icon: .symbol("timer"), label: String(localized: "Length"), value: t.duration, range: 0.1...5,
                      format: { String(format: "%.2fs", $0) },
                      onEditing: { if !$0 { model.commitLive() } },
                      onChange: { v in
@@ -530,7 +530,7 @@ struct InspectorView: View {
         let first = clips[0]
         let maxFade = max(0.1, min(first.duration, 10))
         InspectorSection(title, collapsedByDefault: true, marked: first.fadeIn > 0 || first.fadeOut > 0) {
-            ParamRow(icon: .fadeIn, label: "Fade In",
+            ParamRow(icon: .fadeIn, label: String(localized: "Fade In"),
                      value: first.fadeIn, range: 0...maxFade, format: { String(format: "%.2fs", $0) },
                      onEditing: { if !$0 { model.commitLive() } },
                      onChange: { v in
@@ -545,7 +545,7 @@ struct InspectorView: View {
                              for i in p.clips.indices where ids.contains(p.clips[i].id) { p.clips[i].fadeInCurve = curve }
                          }
                      }))
-            ParamRow(icon: .fadeOut, label: "Fade Out",
+            ParamRow(icon: .fadeOut, label: String(localized: "Fade Out"),
                      value: first.fadeOut, range: 0...maxFade, format: { String(format: "%.2fs", $0) },
                      onEditing: { if !$0 { model.commitLive() } },
                      onChange: { v in
@@ -602,31 +602,31 @@ struct InspectorView: View {
                 }
             }
         }
-        InspectorSection("Grade", action: grade.isNeutral ? nil : ("Reset", { once { $0 = ColorGrade() } }),
+        InspectorSection("Grade", action: grade.isNeutral ? nil : (String(localized: "Reset"), { once { $0 = ColorGrade() } }),
                          collapsedByDefault: true, marked: !grade.isNeutral,
                          accessory: graded ? AnyView(GradeEye(hidden: off, action: toggleOff)) : nil) {
             HStack(alignment: .top, spacing: 0) {
-                ColorWheel(title: "Shadows", point: grade.shadows, level: grade.shadowsLevel,
+                ColorWheel(title: String(localized: "Shadows"), point: grade.shadows, level: grade.shadowsLevel,
                            onChange: { pt in live { $0.shadows = pt } }, onLevel: { v in live { $0.shadowsLevel = v } }, onEnd: { model.commitLive() })
-                ColorWheel(title: "Midtones", point: grade.midtones, level: grade.midtonesLevel,
+                ColorWheel(title: String(localized: "Midtones"), point: grade.midtones, level: grade.midtonesLevel,
                            onChange: { pt in live { $0.midtones = pt } }, onLevel: { v in live { $0.midtonesLevel = v } }, onEnd: { model.commitLive() })
-                ColorWheel(title: "Highlights", point: grade.highlights, level: grade.highlightsLevel,
+                ColorWheel(title: String(localized: "Highlights"), point: grade.highlights, level: grade.highlightsLevel,
                            onChange: { pt in live { $0.highlights = pt } }, onLevel: { v in live { $0.highlightsLevel = v } }, onEnd: { model.commitLive() })
             }
             .padding(.vertical, 4)
-            ParamRow(icon: .symbol("sun.max"), label: "Exposure", value: grade.exposure, range: -2...2,
+            ParamRow(icon: .symbol("sun.max"), label: String(localized: "Exposure"), value: grade.exposure, range: -2...2,
                      format: { String(format: "%+.2f", $0) }, onEditing: done,
                      onChange: { v in live { $0.exposure = (v * 100).rounded() / 100 } })
-            ParamRow(icon: .symbol("circle.lefthalf.filled"), label: "Contrast", value: grade.contrast, range: -50...50,
+            ParamRow(icon: .symbol("circle.lefthalf.filled"), label: String(localized: "Contrast"), value: grade.contrast, range: -50...50,
                      format: { "\(Int($0.rounded()))" }, onEditing: done,
                      onChange: { v in live { $0.contrast = v.rounded() } })
-            ParamRow(icon: .symbol("drop"), label: "Saturate", value: grade.saturation, range: -100...100,
+            ParamRow(icon: .symbol("drop"), label: String(localized: "Saturate"), value: grade.saturation, range: -100...100,
                      format: { "\(Int($0.rounded()))" }, onEditing: done,
                      onChange: { v in live { $0.saturation = v.rounded() } })
-            ParamRow(icon: .symbol("thermometer.medium"), label: "Temp", value: grade.temperature, range: -50...50,
+            ParamRow(icon: .symbol("thermometer.medium"), label: String(localized: "Temp"), value: grade.temperature, range: -50...50,
                      format: { "\(Int($0.rounded()))" }, onEditing: done,
                      onChange: { v in live { $0.temperature = v.rounded() } })
-            ParamRow(icon: .symbol("eyedropper"), label: "Tint", value: grade.tint, range: -50...50,
+            ParamRow(icon: .symbol("eyedropper"), label: String(localized: "Tint"), value: grade.tint, range: -50...50,
                      format: { "\(Int($0.rounded()))" }, onEditing: done,
                      onChange: { v in live { $0.tint = v.rounded() } })
             HStack(spacing: 8) {
@@ -651,7 +651,7 @@ struct InspectorView: View {
             }
             .frame(height: 28)
             if grade.look != nil {
-                ParamRow(icon: .symbol("circle.dotted"), label: "Intensity", value: grade.lookIntensity * 100, range: 0...100,
+                ParamRow(icon: .symbol("circle.dotted"), label: String(localized: "Intensity"), value: grade.lookIntensity * 100, range: 0...100,
                          format: { "\(Int($0.rounded()))%" }, onEditing: done,
                          onChange: { v in live { $0.lookIntensity = v.rounded() / 100 } })
             }
@@ -685,10 +685,10 @@ struct InspectorView: View {
                 .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Theme.field))
             FontPicker(selection: c.text.fontName) { family in update { $0.fontName = family } }
             HStack(spacing: 8) {
-                Chip(label: "Bold", active: c.text.bold) { update { $0.bold.toggle() } }
+                Chip(label: String(localized: "Bold"), active: c.text.bold) { update { $0.bold.toggle() } }
                 ColorField(color: c.text.color) { color in update { $0.color = color } }
             }
-            ParamRow(icon: .symbol("textformat.size"), label: "Size", value: c.text.size, range: 12...600, logarithmic: true,
+            ParamRow(icon: .symbol("textformat.size"), label: String(localized: "Size"), value: c.text.size, range: 12...600, logarithmic: true,
                      format: { "\(Int($0.rounded()))" },
                      onEditing: { if !$0 { model.commitLive() } },
                      onChange: { v in update { $0.size = v.rounded() } })
@@ -706,7 +706,7 @@ struct InspectorView: View {
             }
         }
         let done: (Bool) -> Void = { if !$0 { model.commitLive() } }
-        InspectorSection("Transform", action: centred ? nil : ("Reset", {
+        InspectorSection("Transform", action: centred ? nil : (String(localized: "Reset"), {
             model.mutate { p in
                 if let i = p.index(of: c.id) {
                     p.clips[i].text.x = 0.5
@@ -714,10 +714,10 @@ struct InspectorView: View {
                 }
             }
         }), collapsedByDefault: true, marked: !centred) {
-            ParamRow(icon: .symbol("arrow.left.and.right"), label: "X", value: (c.text.x - 0.5) * w, range: -w / 2...w / 2,
+            ParamRow(icon: .symbol("arrow.left.and.right"), label: String(localized: "X"), value: (c.text.x - 0.5) * w, range: -w / 2...w / 2,
                      format: { "\(Int($0.rounded()))" }, onEditing: done,
                      onChange: { v in update { $0.x = 0.5 + v.rounded() / w } })
-            ParamRow(icon: .symbol("arrow.up.and.down"), label: "Y", value: (c.text.y - 0.5) * h, range: -h / 2...h / 2,
+            ParamRow(icon: .symbol("arrow.up.and.down"), label: String(localized: "Y"), value: (c.text.y - 0.5) * h, range: -h / 2...h / 2,
                      format: { "\(Int($0.rounded()))" }, onEditing: done,
                      onChange: { v in update { $0.y = 0.5 + v.rounded() / h } })
         }
@@ -760,7 +760,7 @@ private struct InspectorSection<Content: View>: View {
                             .font(.system(size: 7.5, weight: .bold))
                             .rotationEffect(.degrees(collapsed ? 0 : 90))
                             .frame(width: 8)
-                        Text(title.uppercased())
+                        Text(LocalizedStringKey(title)).textCase(.uppercase)
                             .font(Theme.label())
                             .kerning(1.6)
                         if marked && collapsed {
@@ -945,7 +945,7 @@ private struct ParamRow: View {
             RowIconView(icon: icon)
                 .foregroundStyle(Theme.textDim)
                 .frame(width: 18)
-            Text(label)
+            Text(LocalizedStringKey(label))
                 .font(.system(size: 11.5))
                 .foregroundStyle(Theme.text)
                 .frame(width: 52, alignment: .leading)
